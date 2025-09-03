@@ -1,0 +1,3 @@
+databaseChangeLog:
+  - include:
+      file: db/migration/init_tables_v1.yml
