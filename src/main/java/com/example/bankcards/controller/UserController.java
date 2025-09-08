@@ -10,16 +10,30 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Контроллер для управления пользователями (для админа).
+ */
 @RestController
 @RequestMapping("/api/admin/users")
 public class UserController {
 
     private final UserService userService;
 
+    /**
+     * Конструктор контроллера для инициализации сервиса пользователей.
+     *
+     * @param userService сервис пользователей
+     */
     public UserController(UserService userService) {
         this.userService = userService;
     }
 
+    /**
+     * Создаёт нового пользователя (для админа).
+     *
+     * @param userDto данные пользователя
+     * @return DTO созданного пользователя
+     */
     @Operation(summary = "Create a new user (admin)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "User created successfully"),
@@ -32,6 +46,11 @@ public class UserController {
         return ResponseEntity.ok(createdUser);
     }
 
+    /**
+     * Получает список всех пользователей (для админа).
+     *
+     * @return список DTO пользователей
+     */
     @Operation(summary = "Get list of all users (admin)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "List of users returned"),
@@ -43,6 +62,12 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
+    /**
+     * Получает пользователя по ID (для админа).
+     *
+     * @param id ID пользователя
+     * @return DTO пользователя
+     */
     @Operation(summary = "Get a user by ID (admin)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "User found"),
@@ -55,6 +80,12 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
+    /**
+     * Удаляет пользователя по ID (для админа).
+     *
+     * @param id ID пользователя
+     * @return сообщение об успешном удалении
+     */
     @Operation(summary = "Delete a user (admin)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "User deleted successfully"),

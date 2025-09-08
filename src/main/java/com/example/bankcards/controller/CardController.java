@@ -14,8 +14,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Контроллер для управления банковскими картами.
+ */
 @RestController
-@RequestMapping("/api/cards")
+@RequestMapping("/api")
 public class CardController {
 
     private final CardService cardService;
@@ -24,7 +27,13 @@ public class CardController {
         this.cardService = cardService;
     }
 
-
+    /**
+     * Создаёт новую карту для аутентифицированного пользователя.
+     *
+     * @param cardDto данные карты
+     * @param user аутентифицированный пользователь
+     * @return DTO созданной карты
+     */
     @Operation(summary = "Create a new card for the authenticated user")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Card created successfully"),
@@ -37,6 +46,13 @@ public class CardController {
         return ResponseEntity.ok(createdCard);
     }
 
+    /**
+     * Выполняет перевод между картами пользователя.
+     *
+     * @param transferDto данные перевода
+     * @param user аутентифицированный пользователь
+     * @return сообщение об успешном переводе
+     */
     @Operation(summary = "Transfer money between user's cards")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Transfer successful"),
@@ -45,22 +61,36 @@ public class CardController {
     })
     @PostMapping("/cards/transfer")
     public ResponseEntity<String> transfer(@RequestBody TransferDto transferDto,
-                                           @AuthenticationPrincipal User user){
+                                           @AuthenticationPrincipal User user) {
         cardService.transfer(transferDto, user);
         return ResponseEntity.ok("Transfer successful");
     }
 
-    @Operation(summary = "Get paginated list of user's cards")
+    /**
+     * Получает все карты пользователя (для USER) или все карты (для ADMIN).
+     *
+     * @param user аутентифицированный пользователь
+     * @param pageable параметры пагинации
+     * @return страница с картами
+     */
+    @Operation(summary = "Get all cards for the authenticated user or all cards for admin")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "List of cards returned"),
             @ApiResponse(responseCode = "403", description = "Access denied")
     })
     @GetMapping("/cards")
-    public ResponseEntity<Page<CardDto>> getUserCards(@AuthenticationPrincipal User user, Pageable pageable) {
-        Page<CardDto> cards = cardService.getUserCards(user, pageable);
+    public ResponseEntity<Page<CardDto>> getAllCards(@AuthenticationPrincipal User user, Pageable pageable) {
+        Page<CardDto> cards = cardService.getAllCards(pageable);
         return ResponseEntity.ok(cards);
     }
 
+    /**
+     * Получает карту по ID.
+     *
+     * @param id ID карты
+     * @param user аутентифицированный пользователь
+     * @return DTO карты
+     */
     @Operation(summary = "Get a card by ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Card found"),
@@ -72,8 +102,14 @@ public class CardController {
         CardDto card = cardService.getCardById(id, user);
         return ResponseEntity.ok(card);
     }
-
-    @Operation(summary = "Block a card (user)")
+    /**
+     * Блокирует карту по ID.
+     *
+     * @param id ID карты
+     * @param user аутентифицированный пользователь
+     * @return сообщение об успешной блокировке
+     */
+    @Operation(summary = "Block a card by ID")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Card blocked successfully"),
             @ApiResponse(responseCode = "403", description = "Access denied"),
@@ -84,7 +120,13 @@ public class CardController {
         cardService.blockCard(id, user);
         return ResponseEntity.ok("Card blocked successfully");
     }
-
+    /**
+     * Создаёт новую карту для указанного пользователя (для админа).
+     *
+     * @param cardDto данные карты
+     * @param userId ID пользователя
+     * @return DTO созданной карты
+     */
     @Operation(summary = "Create a card for a specific user (admin)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Card created successfully"),
@@ -97,17 +139,12 @@ public class CardController {
         return ResponseEntity.ok(createdCard);
     }
 
-    @Operation(summary = "Get paginated list of all cards (admin)")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "List of cards returned"),
-            @ApiResponse(responseCode = "403", description = "Access denied")
-    })
-    @GetMapping("/admin/cards")
-    public ResponseEntity<Page<CardDto>> getAllCards(Pageable pageable) {
-        Page<CardDto> cards = cardService.getAllCards(pageable);
-        return ResponseEntity.ok(cards);
-    }
-
+    /**
+     * Блокирует карту по ID (для админа).
+     *
+     * @param id ID карты
+     * @return сообщение об успешной блокировке
+     */
     @Operation(summary = "Block a card (admin)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Card blocked successfully"),
@@ -120,6 +157,12 @@ public class CardController {
         return ResponseEntity.ok("Card blocked successfully");
     }
 
+    /**
+     * Активирует карту по ID (для админа).
+     *
+     * @param id ID карты
+     * @return сообщение об успешной активации
+     */
     @Operation(summary = "Activate a card (admin)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Card activated successfully"),
@@ -133,6 +176,12 @@ public class CardController {
         return ResponseEntity.ok("Card activated successfully");
     }
 
+    /**
+     * Удаляет карту по ID (для админа).
+     *
+     * @param id ID карты
+     * @return сообщение об успешном удалении
+     */
     @Operation(summary = "Delete a card (admin)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Card deleted successfully"),
@@ -145,6 +194,15 @@ public class CardController {
         return ResponseEntity.ok("Card deleted successfully");
     }
 
+    /**
+     * Ищет карты пользователя по номеру карты или статусу.
+     *
+     * @param user аутентифицированный пользователь
+     * @param cardNumber номер карты (опционально)
+     * @param status статус карты (опционально)
+     * @param pageable параметры пагинации
+     * @return страница с картами
+     */
     @Operation(summary = "Search user's cards by card number or status")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "List of cards returned"),

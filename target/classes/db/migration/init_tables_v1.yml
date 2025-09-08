@@ -2,6 +2,11 @@ databaseChangeLog:
   - changeSet:
       id: 1
       author: ian
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: roles
       changes:
         - createTable:
             tableName: roles
@@ -18,6 +23,15 @@ databaseChangeLog:
                   constraints:
                     nullable: false
                     unique: true
+  - changeSet:
+      id: 2
+      author: ian
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: users
+      changes:
         - createTable:
             tableName: users
             columns:
@@ -38,6 +52,15 @@ databaseChangeLog:
                   type: varchar(255)
                   constraints:
                     nullable: false
+  - changeSet:
+      id: 3
+      author: ian
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: user_roles
+      changes:
         - createTable:
             tableName: user_roles
             columns:
@@ -55,6 +78,15 @@ databaseChangeLog:
                     nullable: false
                     foreignKeyName: fk_user_roles_role_id
                     references: roles(id)
+  - changeSet:
+      id: 4
+      author: ian
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: cards
+      changes:
         - createTable:
             tableName: cards
             columns:
@@ -92,12 +124,32 @@ databaseChangeLog:
                   type: double
                   constraints:
                     nullable: false
+  - changeSet:
+      id: 5
+      author: ian
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - sqlCheck:
+                expectedResult: 0
+                sql: SELECT COUNT(*) FROM roles WHERE name = 'ADMIN'
+      changes:
         - insert:
             tableName: roles
             columns:
               - column:
                   name: name
                   value: ADMIN
+  - changeSet:
+      id: 6
+      author: ian
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - sqlCheck:
+                expectedResult: 0
+                sql: SELECT COUNT(*) FROM roles WHERE name = 'USER'
+      changes:
         - insert:
             tableName: roles
             columns:
